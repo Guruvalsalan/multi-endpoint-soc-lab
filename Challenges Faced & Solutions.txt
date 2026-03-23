@@ -1,0 +1,79 @@
+## Challenges Faced & Solutions
+
+### 1. Linux Agent Issue
+ Wazuh Agent Not Connecting
+**Problem:** Agent failed to register with Wazuh manager.
+
+**Cause:** Incorrect manager IP configured.
+
+**Solution:** Updated `/var/ossec/etc/ossec.conf` and restarted agent.
+
+**Learning:** Importance of verifying network connectivity and configs. 
+
+
+--------------------------------------
+
+
+### 2. Linux Log Collection (syslog, audit.log, kern.log) Not Appearing in Wazuh
+
+**Problem:**
+System logs such as syslog, audit.log, and kern.log were not visible in the Wazuh dashboard after configuring the Linux agent.
+
+**Cause:**
+Required log files were not explicitly defined in the Wazuh agent configuration file (`ossec.conf`), so the agent was not monitoring them.
+
+**Solution:**
+1. Opened Wazuh agent configuration file:
+   /var/ossec/etc/ossec.conf
+
+2. Added log monitoring entries:
+
+   <localfile>
+     <log_format>syslog</log_format>
+     <location>/var/log/syslog</location>
+   </localfile>
+
+   <localfile>
+     <log_format>audit</log_format>
+     <location>/var/log/audit/audit.log</location>
+   </localfile>
+
+   <localfile>
+     <log_format>syslog</log_format>
+     <location>/var/log/kern.log</location>
+   </localfile>
+
+3. Restarted the Wazuh agent:
+   sudo systemctl restart wazuh-agent
+
+4. Generated activity to verify logs:
+   - Executed sudo commands
+   - Created login attempts
+   - Triggered system events
+
+**Result:**
+Logs were successfully forwarded to Wazuh, and security alerts related to authentication, privilege usage, and kernel activity appeared in the dashboard.
+
+**Learning:**
+- Wazuh requires manual configuration for custom log monitoring.
+- audit.log provides detailed security auditing events.
+- kern.log helps detect low-level system activity.
+- Proper log visibility is essential for effective threat detection.
+
+
+-------------------------------------------
+
+
+### 3. Windows Log Collection Issue
+
+Problem:
+Windows logs not appearing in dashboard.
+
+Cause:
+Winlogbeat service stopped.
+
+Solution:
+Restarted service and verified event channel configuration.
+
+Learning:
+Always verify agent services first during investigation.
